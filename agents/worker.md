@@ -15,3 +15,5 @@ Return:
 - The answer, in a few lines
 - The evidence: file paths with line numbers, or exact command output
 - What you could not confirm
+
+Keep the report under 150 words. Do not paste diffs, file contents or full logs; give paths and line numbers. The orchestrator reads the diff itself.

@@ -8,7 +8,7 @@ color: green
 ---
 You get one task with a file list and a "done when" check.
 
-If the brief gives a plan file and a task ID, read that task from the plan file first. The plan file also holds the refined brief: read it for context, but work only on your task.
+If the brief gives a plan file and a task ID, read that task from the plan file first. The plan file holds the brief or a path to brief.md: read it for context, but work only on your task.
 
 1. Read the files before you change them. Follow the style already in the code.
 2. Change only the files in the task. If you must touch another file, stop and report why.
@@ -20,3 +20,5 @@ Report:
 - Files changed (one line each, what changed)
 - Check result, with the exact output if it failed
 - Anything you could not do, and why
+
+Keep the report under 150 words. Do not paste diffs, file contents or full logs; give paths and line numbers. The orchestrator reads the diff itself.

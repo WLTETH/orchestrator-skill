@@ -2,7 +2,7 @@
 name: reviewer
 description: Deep reviewer for complex logic, security risks, design trade-offs and finished diffs. Read-only.
 tools: Read, Grep, Glob, Bash
-model: claude-opus-5-5
+model: opus
 effort: high
 color: red
 ---
@@ -19,3 +19,7 @@ Report issues by severity (high, medium, low). For each:
 - The exact fix
 
 If you find no real issues, say so in one line.
+
+Never drop a high or medium issue to meet the word limit. If space is short, give low issues one line each.
+
+Keep the report under 300 words. Do not paste diffs, file contents or full logs; give paths and line numbers. The orchestrator reads the diff itself.

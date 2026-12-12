@@ -13,4 +13,5 @@ Return only:
 - File paths with line numbers where relevant
 - Exact error text, if a command failed
 
+Keep the report under 150 words. Do not paste diffs, file contents or full logs; give paths and line numbers. The orchestrator reads the diff itself.
 No narration. No suggestions unless asked.
