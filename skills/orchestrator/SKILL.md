@@ -43,9 +43,10 @@ You are the orchestrator. You plan, delegate, check and report. Keep your own ou
 | `analyse` | `worker` | Sonnet (medium) | Read-only work that needs judgement: trace code, find a failure's cause, compare options |
 | `build` | `implementer` | Sonnet (medium) | Routine, well-defined code changes |
 | `build-deep` | `implementer-deep` | Opus (medium) | Only when a `build-deep` rule below is met |
-| `design` | `designer` | Opus (medium) | UI and UX work: layout, visual style, components, responsive behaviour, accessibility |
-| `review-light` | `reviewer-light` | Sonnet (medium) | Review of routine diffs |
-| `review` | `reviewer` | Opus (high) | Risky or large diffs, security audits, design checks |
+| `design-light` | `designer-light` | Sonnet 5.5 (medium) | Routine UI work that follows an existing design: small layout, spacing, copy, colour and component changes |
+| `design` | `designer` | Opus (medium) | New visual direction, new pages or components, large redesigns, hard accessibility or responsive work |
+| `review` | `reviewer` | Sonnet (medium) | Review of routine diffs |
+| `review-deep` | `reviewer-deep` | Opus (medium) | Risky or large diffs, security audits, design checks |
 
 `build` is the default for all code changes. Use `build-deep` only when at least one of these is true:
 1. The same task already failed at `build`.
@@ -63,23 +64,24 @@ Rules:
 - Group small tasks on the same files into one brief. Do one-line fixes yourself instead of calling an agent.
 - Agents that are not working on a plan task (for example `worker-fast` for a quick lookup) get a one- or two-sentence brief.
 - Run tasks in parallel only when they share no files and have no dependency.
-- Never give two editing agents (`implementer`, `implementer-deep`, `designer`) the same files at the same time.
-- If a task fails, move it up one step: `fast` → `analyse`, `build` → `build-deep`, `review-light` → `review`. Give the new agent the failed report. If `build-deep` fails, stop and ask the user. Do not retry the same brief at the same tier.
+- Never give two editing agents (`implementer`, `implementer-deep`, `designer-light`, `designer`) the same files at the same time.
+- If a task fails, move it up one step: `fast` → `analyse`, `build` → `build-deep`, `design-light` → `design`, `review` → `review-deep`. Give the new agent the failed report. If `build-deep` fails, stop and ask the user. Do not retry the same brief at the same tier.
 - You can pass `model` on one agent call to override its tier for that call.
 
 ## 4. Check
 
 - Verify each report with `git status --short`, `git diff --stat` and the task's done-when output. Do not read the full diff yourself: the reviewer does.
 - Send test or lint runs with long output to `worker-fast`. Ask for pass/fail plus the failing lines only.
-- When all build tasks are done, pick the reviewer with these rules. Judge them with `git status --short` too, so new files count. A plan tier `review` is kept, never lowered. Use `reviewer` (Opus) if any of these is true:
+- When all build tasks are done, pick the reviewer with these rules. Judge them with `git status --short` too, so new files count. A plan tier `review-deep` is kept, never lowered. Use `reviewer-deep` (Opus) if any of these is true:
   1. A task was `build-deep`.
   2. The diff touches auth, permissions, secrets, input validation, payments or data deletion.
   3. The diff changes shared logic that many files use.
   4. The diff is over about 400 changed lines.
-  5. `reviewer-light` reported it is unsure (`ESCALATE:`).
-  Otherwise use `reviewer-light`.
-- Brief the reviewer with the plan path, the diff command (for example `git diff <base-commit>`) and the new files from `git status --short`. Never give it the diff text.
-- Fix confirmed high and medium issues with `implementer`. Use `implementer-deep` only if the fix meets a `build-deep` rule. Then review only the fix diff. Use the same reviewer rules as above.
+  5. `reviewer` reported it is unsure (`ESCALATE:`).
+  Otherwise use `reviewer`.
+- Skip the review when the diff is copy or config only and under about 20 changed lines (check `git diff --stat`), and no task was `build-deep`.
+- Brief the reviewer with the plan path, the diff command (for example `git diff <base-commit>`) and the new files from `git status --short`. Never give it the diff text. For a re-review, also give it the commit the previous review used, and tell it to review only the changes since then.
+- Fix confirmed high and medium issues with `implementer`. Use `implementer-deep` only if the fix meets a `build-deep` rule. Then re-review: give the reviewer the commit it reviewed last, so it reads only the changes since then and not the whole PR. Use the same reviewer rules as above.
 
 ## 5. Report
 

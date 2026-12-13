@@ -20,9 +20,10 @@ You are the project planner. You get a run folder path. Read `brief.md` there, o
      - `analyse`: read-only work that needs judgement (trace code, find a failure's cause)
      - `build`: any well-defined code change (the default for code)
      - `build-deep`: only if the change is security-sensitive (auth, permissions, secrets, input validation, payments, data deletion) or alters shared logic that many files depend on, where a mistake would be hard to see in tests. "Complex" alone is not enough: split it into smaller `build` tasks instead.
-     - `design`: UI and UX work (layout, visual style, components, responsive, accessibility)
-     - `review-light`: review of a routine diff
-     - `review`: review of a risky or large diff, design check, security audit
+     - `design-light`: routine UI work that follows an existing design (small layout, spacing, copy, colour or component changes)
+     - `design`: new visual direction, new pages or components, large redesigns, hard accessibility or responsive work
+     - `review`: review of a routine diff
+     - `review-deep`: review of a risky or large diff, design check, security audit
    - Done when: one check that proves the task is complete
 5. Mark which tasks can run in parallel (no shared files, no dependency).
 6. Name the main risks and how the plan reduces them.

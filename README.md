@@ -24,9 +24,10 @@ Run files go in `.claude/runs/<YYYYMMDD-HHMM>-<slug>/` in your project (`brief.m
 | worker | sonnet (medium) | Read-only analysis |
 | implementer | sonnet (medium) | Routine code changes (default) |
 | implementer-deep | opus (medium) | Failed at build, security-sensitive, or shared logic |
-| designer | opus (medium) | UI and UX work |
-| reviewer-light | sonnet (medium) | Review of routine diffs |
-| reviewer | opus (high) | Review of risky or large diffs, security audits |
+| designer-light | sonnet 5.5 (medium) | Routine UI work that follows an existing design |
+| designer | opus (medium) | New visual direction, large redesigns, hard UI work |
+| reviewer | sonnet (medium) | Review of routine diffs |
+| reviewer-deep | opus (medium) | Review of risky or large diffs, security audits |
 
 The orchestrator itself runs on Opus (medium effort).
 
@@ -34,14 +35,15 @@ Escalation rules:
 
 - fast to analyse: if `worker-fast` cannot answer, the task goes to `worker`.
 - build to build-deep: if `implementer` fails, the task goes to `implementer-deep`.
-- light to deep review: `reviewer-light` hands over to `reviewer` only when it is unsure or when it sees security-sensitive code or shared logic. The orchestrator picks `reviewer` directly when a risk rule is met.
+- light to deep design: `designer-light` hands over to `designer` when the task needs a new visual direction or it is unsure.
+- light to deep review: `reviewer` hands over to `reviewer-deep` only when it is unsure or when it sees security-sensitive code or shared logic. The orchestrator picks `reviewer-deep` directly when a risk rule is met.
 
 ## How it saves tokens
 
 1. Agents write their own files (brief, plan). The orchestrator does not re-type them.
 2. Agent reports have a length limit. Agents do not paste diffs or file contents.
 3. The refiner runs only for vague or broad goals.
-4. Routine diffs go to `reviewer-light` (Sonnet). The Opus `reviewer` is used only when a risk rule is met.
+4. Routine diffs go to `reviewer` (Sonnet). The Opus `reviewer-deep` is used only when a risk rule is met.
 5. Long test and lint runs go to `worker-fast`. It returns pass or fail and the failing lines only.
 6. The orchestrator runs at medium effort. The planner and the reviewer do the hard thinking.
 7. Small tasks on the same files go into one brief, so files are read once.
@@ -106,7 +108,7 @@ The orchestrator does not commit, push or merge unless you ask it to.
 
 ## Optional: ui-smells design guide
 
-The `designer` agent uses the `ui-smells` skill if it is installed. It works without it. The guide is not part of this repo. Source: https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb
+The `designer` and `designer-light` agents use the `ui-smells` skill if it is installed. It works without it. The guide is not part of this repo. Source: https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb
 
 ## Change models
 
@@ -117,7 +119,7 @@ Edit `model:` and `effort:` in the frontmatter of the agent or skill file. Use t
 User-level:
 
 ```bash
-rm ~/.claude/agents/{prompt-refiner,planner,worker-fast,worker,implementer,implementer-deep,designer,reviewer-light,reviewer}.md
+rm ~/.claude/agents/{prompt-refiner,planner,worker-fast,worker,implementer,implementer-deep,designer-light,designer,reviewer,reviewer-deep}.md
 rm -r ~/.claude/skills/orchestrator
 ```
 
